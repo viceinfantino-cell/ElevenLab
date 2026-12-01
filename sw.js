@@ -1,6 +1,6 @@
 // Eleven Lab: funziona anche offline dopo la prima apertura
-const CACHE='elevenlab-v90';
-const APP='./app.202611301954.js';
+const CACHE='elevenlab-v91';
+const APP='./app.202612011044.js';
 const SHELL=['./','./index.html',APP,'./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&!k.startsWith('el-')).map(k=>caches.delete(k)))));self.clients.claim()});
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
 });
 // --- extra ---
 // notifiche push dal servizio personale (Cloudflare Worker): la notifica arriva senza contenuto,
-// il testo (generico, senza dati dei giocatori) si chiede al servizio
+// il testo si chiede al servizio, che poi lo cancella (allo staff: nome e accenno, se scelto in Dati → Sistema)
 self.addEventListener('push',e=>{e.waitUntil((async()=>{let m={t:'Eleven Lab',b:'Apri l’app per i dettagli.'};
  try{const c=await caches.open('el-cfg');const r=await c.match('./el-cfg.json');const cfg=r?await r.json():null;const sub=await self.registration.pushManager.getSubscription();
   if(cfg?.url&&sub){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));const id=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'').slice(0,32);
